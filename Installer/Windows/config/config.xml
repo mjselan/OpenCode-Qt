@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Installer>
+    <Name><APP_NAME></Name>
+    <Version>0.1.0</Version>
+    <Title><APP_NAME> Installer</Title>
+    <Publisher><COPYRIGHT_OWNER></Publisher>
+    <StartMenuDir><APP_NAME></StartMenuDir>
+	<StyleSheet>style.qss</StyleSheet>
+    <TargetDir>@ApplicationsDir@/<APP_NAME></TargetDir>
+    <AllowNonAsciiCharacters>true</AllowNonAsciiCharacters>
+    <AllowSpaceInPath>true</AllowSpaceInPath>
+	<ControlScript>controlscript.qs</ControlScript>
+</Installer>

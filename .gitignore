@@ -1,0 +1,7 @@
+build/
+.opencode/node_modules/
+.opencode/plugins/
+Installer/*/packages/*/data/
+resources/*.ico
+resources/*.icns
+codetree.txt
