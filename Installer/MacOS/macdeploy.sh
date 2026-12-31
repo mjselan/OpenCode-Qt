@@ -12,17 +12,17 @@
 #   QT_DIR=/path/to/Qt/6.x/macos ./Installer/MacOS/macdeploy.sh
 #
 # QT_DIR may be omitted when qmake6/qmake is on PATH.  Set
-# <APP_ENV_PREFIX>_PRESET to use a different CMake preset (the default is release).
+# JSON_EDITOR_PRESET to use a different CMake preset (the default is release).
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd -P)"
 INSTALLER_DIR="$SCRIPT_DIR"
 PKG_DIR="$INSTALLER_DIR/packages"
-DATA_DIR="$PKG_DIR/<APP_BUNDLE_ID>/data"
-PRESET="${<APP_ENV_PREFIX>_PRESET:-release}"
+DATA_DIR="$PKG_DIR/com.mjselan.jsoneditor/data"
+PRESET="${JSON_EDITOR_PRESET:-release}"
 BUILD_DIR="$REPO_ROOT/build/$PRESET"
-APP_BUNDLE_NAME="<APP_NAME>.app"
+APP_BUNDLE_NAME="JsonEditor.app"
 
 die() {
     printf 'ERROR: %s\n' "$*" >&2
@@ -41,8 +41,8 @@ app_executable() {
 
     if [[ -x "$app_path/Contents/MacOS/$bundle_name" ]]; then
         printf '%s\n' "$app_path/Contents/MacOS/$bundle_name"
-    elif [[ -x "$app_path/Contents/MacOS/<APP_BINARY>" ]]; then
-        printf '%s\n' "$app_path/Contents/MacOS/<APP_BINARY>"
+    elif [[ -x "$app_path/Contents/MacOS/jsoneditor" ]]; then
+        printf '%s\n' "$app_path/Contents/MacOS/jsoneditor"
     else
         local candidate
         for candidate in "$app_path/Contents/MacOS/"*; do
@@ -166,7 +166,7 @@ MACDEPLOYQT="$(find_macdeployqt || true)"
 
 info "[1/4] Building the $PRESET preset..."
 "$CMAKE" --preset "$PRESET"
-"$CMAKE" --build --preset "$PRESET" --target <APP_BINARY>
+"$CMAKE" --build --preset "$PRESET" --target jsoneditor
 
 SOURCE_APP="$BUILD_DIR/$APP_BUNDLE_NAME"
 if [[ ! -d "$SOURCE_APP" ]]; then

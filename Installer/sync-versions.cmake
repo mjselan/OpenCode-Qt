@@ -24,16 +24,16 @@ set(VERSION "${CMAKE_MATCH_1}")
 
 set(FILES
     "Installer/Windows/config/config.xml"
-    "Installer/Windows/packages/<APP_BUNDLE_ID>/meta/package.xml"
+    "Installer/Windows/packages/com.mjselan.jsoneditor/meta/package.xml"
     "Installer/MacOS/config/config.xml"
-    "Installer/MacOS/packages/<APP_BUNDLE_ID>/meta/package.xml"
+    "Installer/MacOS/packages/com.mjselan.jsoneditor/meta/package.xml"
     "Installer/Linux/config/config.xml"
-    "Installer/Linux/packages/<APP_BUNDLE_ID>/meta/package.xml")
+    "Installer/Linux/packages/com.mjselan.jsoneditor/meta/package.xml")
 
 set(PACKAGE_FILES
-    "Installer/Windows/packages/<APP_BUNDLE_ID>/meta/package.xml"
-    "Installer/MacOS/packages/<APP_BUNDLE_ID>/meta/package.xml"
-    "Installer/Linux/packages/<APP_BUNDLE_ID>/meta/package.xml")
+    "Installer/Windows/packages/com.mjselan.jsoneditor/meta/package.xml"
+    "Installer/MacOS/packages/com.mjselan.jsoneditor/meta/package.xml"
+    "Installer/Linux/packages/com.mjselan.jsoneditor/meta/package.xml")
 
 set(CHANGED 0)
 foreach(REL IN LISTS FILES)

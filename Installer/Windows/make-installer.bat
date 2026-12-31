@@ -5,8 +5,8 @@ rem
 rem Prerequisite: Installer\Windows\windeploy.bat has run successfully (staged data dir).
 rem
 rem Usage:  tools\windows\devcmd.bat Installer\Windows\make-installer.bat
-rem Output: Installer\Windows\<APP_NAME>-<version>-windows-offline.exe
-rem         (version from <APP_ENV_PREFIX>_VERSION, else parsed from
+rem Output: Installer\Windows\JsonEditor-<version>-windows-offline.exe
+rem         (version from JSON_EDITOR_VERSION, else parsed from
 rem         CMakeLists.txt, the single source of truth)
 rem
 rem Environment overrides (all optional):
@@ -15,7 +15,7 @@ rem                          (default: auto-detected Qt Installer Framework 4.x,
 rem                          preferring 4.11)
 rem   QT_DIR                 Qt MSVC kit root, used to find a sibling Tools
 rem                          install of the Installer Framework
-rem   <APP_ENV_PREFIX>_VERSION override the version in the output filename
+rem   JSON_EDITOR_VERSION override the version in the output filename
 rem ============================================================================
 setlocal EnableExtensions
 
@@ -34,7 +34,7 @@ if not exist "%IFW_BIN%" (
 )
 
 set "VERSION="
-if defined <APP_ENV_PREFIX>_VERSION set "VERSION=%<APP_ENV_PREFIX>_VERSION%"
+if defined JSON_EDITOR_VERSION set "VERSION=%JSON_EDITOR_VERSION%"
 if "%VERSION%"=="" (
     for /f "tokens=2" %%V in ('findstr /r /c:"^ *VERSION [0-9]" "%REPO_ROOT%\CMakeLists.txt"') do set "VERSION=%%V"
 )
@@ -42,7 +42,7 @@ if "%VERSION%"=="" (
     echo ERROR: could not parse VERSION from CMakeLists.txt.
     goto :fail
 )
-set "OUT=%REPO_ROOT%\Installer\Windows\<APP_NAME>-%VERSION%-windows-offline.exe"
+set "OUT=%REPO_ROOT%\Installer\Windows\JsonEditor-%VERSION%-windows-offline.exe"
 
 rem IFW metadata follows CMakeLists.txt (single source of truth): refresh the
 rem config.xml / package.xml <Version> tags before invoking binarycreator.
@@ -54,8 +54,8 @@ if errorlevel 1 (
     if errorlevel 1 goto :fail
 )
 
-if not exist "%PKG_DIR%\<APP_BUNDLE_ID>\data\<APP_BINARY>.exe" (
-    echo ERROR: staged data directory is empty or missing <APP_BINARY>.exe.
+if not exist "%PKG_DIR%\com.mjselan.jsoneditor\data\jsoneditor.exe" (
+    echo ERROR: staged data directory is empty or missing jsoneditor.exe.
     echo        Run first:  tools\windows\devcmd.bat Installer\Windows\windeploy.bat
     goto :fail
 )

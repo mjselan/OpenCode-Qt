@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Installer>
-    <Name><APP_NAME></Name>
+    <Name>JsonEditor</Name>
     <Version>0.1.0</Version>
-    <Title><APP_NAME> Installer</Title>
-    <Publisher><COPYRIGHT_OWNER></Publisher>
+    <Title>JsonEditor Installer</Title>
+    <Publisher>mjselan</Publisher>
     <StyleSheet>style.qss</StyleSheet>
-    <TargetDir>@HomeDir@/<APP_NAME></TargetDir>
+    <TargetDir>@HomeDir@/JsonEditor</TargetDir>
     <MaintenanceToolName>maintenancetool</MaintenanceToolName>
     <AllowNonAsciiCharacters>true</AllowNonAsciiCharacters>
     <AllowSpaceInPath>true</AllowSpaceInPath>

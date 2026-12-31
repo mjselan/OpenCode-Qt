@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=JsonEditor
+GenericName=Json Editor
+Comment=Json Editor
+Exec=jsoneditor %F
+Icon=jsoneditor
+Terminal=false
+Categories=Development;Utility;
+StartupWMClass=jsoneditor
+Keywords=qt;
+X-AppImage-Version=0.1.0

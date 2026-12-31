@@ -1,11 +1,11 @@
 ---
 name: Build Environment - Linux
-description: Set up and verify the Linux (GCC/Clang + Qt 6 + Ninja) build environment for <APP_NAME>, then configure, build, test, and run it with the CMake presets. Use for Linux build setup, QT_DIR problems, missing XCB/Wayland libraries, or a first Linux compile.
+description: Set up and verify the Linux (GCC/Clang + Qt 6 + Ninja) build environment for JsonEditor, then configure, build, test, and run it with the CMake presets. Use for Linux build setup, QT_DIR problems, missing XCB/Wayland libraries, or a first Linux compile.
 ---
 
 # Build Environment - Linux
 
-<APP_NAME>, Qt 6 Widgets / C++20 / CMake presets. Repo root is the
+JsonEditor, Qt 6 Widgets / C++20 / CMake presets. Repo root is the
 directory containing `CMakeLists.txt` and `CMakePresets.json`; run every
 command below from there. Source of truth: `CMakeLists.txt`,
 `CMakePresets.json`, `.github/workflows/ci.yml` / `release.yml`, and
@@ -87,7 +87,7 @@ Notes:
 - The `libxcb-cursor0` family matters: Qt >= 6.5 prints
   `Could not load the Qt platform plugin "xcb" ... xcb-cursor0 ... is
   needed` when it is missing. The packaged launcher
-  `Installer/Linux/<APP_BINARY>.sh` preflights these SONAMEs and prints
+  `Installer/Linux/jsoneditor.sh` preflights these SONAMEs and prints
   the `apt install` fix.
 
 ## Configure, build, test, run
@@ -103,7 +103,7 @@ With distro Qt (`qt6-base-dev`):
 cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
-./build/debug/<APP_BINARY>
+./build/debug/jsoneditor
 ```
 
 With a standalone Qt installation (online installer):
@@ -112,7 +112,7 @@ With a standalone Qt installation (online installer):
 QT_DIR=~/Qt/6.11.1/gcc_64 cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
-./build/debug/<APP_BINARY>
+./build/debug/jsoneditor
 ```
 
 Notes / gotchas:
@@ -136,7 +136,7 @@ Notes / gotchas:
   `"wayland"`) - a system library the platform plugin needs is
   missing on this machine; install the full `apt` list above.
   Confirm what is unresolved:
-  `ldd build/debug/<APP_BINARY> | grep "not found"` and
+  `ldd build/debug/jsoneditor | grep "not found"` and
   `ldd <QtKit>/plugins/platforms/libqxcb.so | grep "not found"`.
 - Configure cannot find Ninja - `sudo apt install ninja-build`, or
   point `PATH` at Qt's bundled `Tools/Ninja`.

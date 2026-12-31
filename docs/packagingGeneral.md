@@ -32,7 +32,7 @@ version, generate it and verify the result in CI rather than trusting
 review.
 
 Asset filenames take the version from the release tag
-(`<APP_ENV_PREFIX>_VERSION`), falling back to `CMakeLists.txt` when unset.
+(`JSON_EDITOR_VERSION`), falling back to `CMakeLists.txt` when unset.
 That fallback is a safety net, not a license to skip the bump: a tag whose
 assets disagree with the tree is a dropped version bump, and the release
 notes should match the shipped code.

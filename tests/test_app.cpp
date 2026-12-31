@@ -9,7 +9,7 @@ class TestApp : public QObject
 private slots:
     void smokeTest()
     {
-        const auto name = QStringLiteral("<APP_NAME>");
+        const auto name = QStringLiteral("JsonEditor");
         QVERIFY(!name.isEmpty());
     }
 };

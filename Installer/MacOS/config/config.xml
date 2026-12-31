@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Installer>
-    <Name><APP_NAME></Name>
+    <Name>JsonEditor</Name>
     <Version>0.1.0</Version>
-    <Title><APP_NAME> Installer</Title>
-    <Publisher><COPYRIGHT_OWNER></Publisher>
+    <Title>JsonEditor Installer</Title>
+    <Publisher>mjselan</Publisher>
     <WizardStyle>Mac</WizardStyle>
     <StyleSheet>style.qss</StyleSheet>
-    <TargetDir>@ApplicationsDir@/<APP_NAME></TargetDir>
+    <TargetDir>@ApplicationsDir@/JsonEditor</TargetDir>
     <AllowNonAsciiCharacters>true</AllowNonAsciiCharacters>
     <AllowSpaceInPath>true</AllowSpaceInPath>
     <ControlScript>controlscript.qs</ControlScript>

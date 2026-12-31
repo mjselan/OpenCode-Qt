@@ -16,7 +16,7 @@
 #
 # QT_DIR may be omitted: tools/find_env.py probes env/PATH/well-known
 # roots version-agnostically (see also the qmake fallback below). Set
-# <APP_ENV_PREFIX>_PRESET to use a different CMake preset (default: release).
+# JSON_EDITOR_PRESET to use a different CMake preset (default: release).
 #
 # Target: Ubuntu 24.04 and later (x86_64). Build on the oldest Ubuntu you
 # ship to: a binary built on a newer release needs a newer glibc and will
@@ -28,8 +28,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd -P)"
 INSTALLER_DIR="$SCRIPT_DIR"
 PKG_DIR="$INSTALLER_DIR/packages"
-DATA_DIR="$PKG_DIR/<APP_BUNDLE_ID>/data"
-PRESET="${<APP_ENV_PREFIX>_PRESET:-release}"
+DATA_DIR="$PKG_DIR/com.mjselan.jsoneditor/data"
+PRESET="${JSON_EDITOR_PRESET:-release}"
 BUILD_DIR="$REPO_ROOT/build/$PRESET"
 
 die() {
@@ -176,9 +176,9 @@ stage_runtime_lib() {
 
 info "[1/5] Building the $PRESET preset..."
 "$CMAKE" --preset "$PRESET"
-"$CMAKE" --build --preset "$PRESET" --target <APP_BINARY>
+"$CMAKE" --build --preset "$PRESET" --target jsoneditor
 
-SOURCE_BIN="$BUILD_DIR/<APP_BINARY>"
+SOURCE_BIN="$BUILD_DIR/jsoneditor"
 [[ -x "$SOURCE_BIN" ]] || \
     die "Release build did not produce $SOURCE_BIN"
 
@@ -187,19 +187,19 @@ rm -rf "$DATA_DIR"
 mkdir -p "$DATA_DIR/lib" "$DATA_DIR/plugins"
 
 info "[3/5] Staging the executable and bundled shared libraries..."
-# The real binary ships as <APP_BINARY>.bin; the `<APP_BINARY>`
+# The real binary ships as jsoneditor.bin; the `jsoneditor`
 # launcher wrapper (preflight + exec) keeps that name so .desktop files and
 # user habits are unaffected.
-cp -f "$SOURCE_BIN" "$DATA_DIR/<APP_BINARY>.bin"
-chmod +x "$DATA_DIR/<APP_BINARY>.bin"
+cp -f "$SOURCE_BIN" "$DATA_DIR/jsoneditor.bin"
+chmod +x "$DATA_DIR/jsoneditor.bin"
 if command -v strip >/dev/null 2>&1; then
-    strip --strip-unneeded "$DATA_DIR/<APP_BINARY>.bin" 2>/dev/null || true
+    strip --strip-unneeded "$DATA_DIR/jsoneditor.bin" 2>/dev/null || true
 fi
-if [[ -f "$INSTALLER_DIR/<APP_BINARY>.sh" ]]; then
-    cp -f "$INSTALLER_DIR/<APP_BINARY>.sh" "$DATA_DIR/<APP_BINARY>"
-    chmod +x "$DATA_DIR/<APP_BINARY>"
+if [[ -f "$INSTALLER_DIR/jsoneditor.sh" ]]; then
+    cp -f "$INSTALLER_DIR/jsoneditor.sh" "$DATA_DIR/jsoneditor"
+    chmod +x "$DATA_DIR/jsoneditor"
 else
-    die "launcher wrapper is missing (Installer/Linux/<APP_BINARY>.sh)"
+    die "launcher wrapper is missing (Installer/Linux/jsoneditor.sh)"
 fi
 
 # Bundle every shared library the executable resolves to that comes from a
@@ -343,7 +343,7 @@ EOF
 
 # RPATH $ORIGIN/lib lets the dynamic linker find the bundled libraries
 # without LD_LIBRARY_PATH hacks or a wrapper script.
-patchelf --set-rpath '$ORIGIN/lib' "$DATA_DIR/<APP_BINARY>.bin"
+patchelf --set-rpath '$ORIGIN/lib' "$DATA_DIR/jsoneditor.bin"
 for staged in "$DATA_DIR"/lib/*.so*; do
     [[ -f "$staged" ]] || continue
     patchelf --set-rpath '$ORIGIN' "$staged" 2>/dev/null || true
@@ -353,15 +353,15 @@ while IFS= read -r plugin; do
 done < <(find "$DATA_DIR/plugins" -type f -name '*.so' -print)
 
 info "[5/5] Staging desktop metadata..."
-if [[ -f "$INSTALLER_DIR/<APP_BINARY>.png" ]]; then
-    cp -f "$INSTALLER_DIR/<APP_BINARY>.png" \
-        "$DATA_DIR/<APP_BINARY>.png"
+if [[ -f "$INSTALLER_DIR/jsoneditor.png" ]]; then
+    cp -f "$INSTALLER_DIR/jsoneditor.png" \
+        "$DATA_DIR/jsoneditor.png"
 else
-    die "no application icon found (Installer/Linux/<APP_BINARY>.png)"
+    die "no application icon found (Installer/Linux/jsoneditor.png)"
 fi
-if [[ -f "$INSTALLER_DIR/<APP_BINARY>.desktop" ]]; then
-    cp -f "$INSTALLER_DIR/<APP_BINARY>.desktop" \
-        "$DATA_DIR/<APP_BINARY>.desktop"
+if [[ -f "$INSTALLER_DIR/jsoneditor.desktop" ]]; then
+    cp -f "$INSTALLER_DIR/jsoneditor.desktop" \
+        "$DATA_DIR/jsoneditor.desktop"
 fi
 
 # The staged tree must be self-contained: with lib/ on the search path,
@@ -382,9 +382,9 @@ while IFS= read -r obj; do
                 ;;
         esac
     done < <(LD_LIBRARY_PATH="$DATA_DIR/lib" ldd "$obj" 2>/dev/null | grep 'not found' || true)
-done < <(find "$DATA_DIR" -type f \( -name '<APP_BINARY>.bin' -o -name '*.so' \) -print)
+done < <(find "$DATA_DIR" -type f \( -name 'jsoneditor.bin' -o -name '*.so' \) -print)
 (( qt_missing == 0 )) || die "staged tree still has unbundled Qt libraries (see above)"
-if ldd "$DATA_DIR/<APP_BINARY>.bin" 2>/dev/null \
+if ldd "$DATA_DIR/jsoneditor.bin" 2>/dev/null \
         | grep -F "$REPO_ROOT/build" >/dev/null 2>&1; then
     die "staged app still depends on a build-tree path; bundling is incomplete"
 fi
@@ -394,7 +394,7 @@ fi
 # matter which kernel or release built it. (The kernel version is
 # irrelevant here -- glibc abstracts it away.)
 if command -v objdump >/dev/null 2>&1; then
-    max_glibc="$(for obj in "$DATA_DIR/<APP_BINARY>.bin" "$DATA_DIR"/lib/*.so*; do
+    max_glibc="$(for obj in "$DATA_DIR/jsoneditor.bin" "$DATA_DIR"/lib/*.so*; do
         [[ -f "$obj" ]] || continue
         objdump -T "$obj" 2>/dev/null | grep -oE 'GLIBC_[0-9.]+'
     done | sort -Vu | tail -n 1)"

@@ -6,7 +6,7 @@
 // before overwriting. Already branches on systemInfo.productType, so the
 // same file runs on every platform.
 
-// Controller script for <APP_NAME> installer
+// Controller script for JsonEditor installer
 
 function Controller()
 {
@@ -62,7 +62,7 @@ Controller.prototype.checkExistingInstallation = function()
         var reply = QMessageBox.question(
             "ConfirmOverwritePreviousInstallDialog",
             "Existing Installation Detected",
-            "A previous installation of <APP_NAME> was found in:<br><br>" +
+            "A previous installation of JsonEditor was found in:<br><br>" +
             "<b>" + dir + "</b><br><br>" +
             "Would you like to uninstall the previous version and overwrite it?",
             QMessageBox.Yes | QMessageBox.No

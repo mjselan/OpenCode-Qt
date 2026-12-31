@@ -156,8 +156,8 @@ jobs:
         # CI artifacts are temporary; the permanent copy is the Release asset.
         uses: actions/upload-artifact@v7
         with:
-          name: <APP_NAME>-windows
-          path: Installer/Windows/<APP_NAME>-*-offline.exe
+          name: JsonEditor-windows
+          path: Installer/Windows/JsonEditor-*-offline.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -205,7 +205,7 @@ jobs:
 
       - name: Build universal macOS DMG
         env:
-          <APP_ENV_PREFIX>_PRESET: macos-universal
+          JSON_EDITOR_PRESET: macos-universal
         run: |
           ./Installer/MacOS/macdeploy.sh
           ./Installer/MacOS/make-installer.sh
@@ -215,7 +215,7 @@ jobs:
         # CI artifacts are temporary; the permanent copy is the Release asset.
         uses: actions/upload-artifact@v7
         with:
-          name: <APP_NAME>-macos-universal
-          path: Installer/MacOS/<APP_NAME>-*.dmg
+          name: JsonEditor-macos-universal
+          path: Installer/MacOS/JsonEditor-*.dmg
           if-no-files-found: error
           retention-days: 1

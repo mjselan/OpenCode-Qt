@@ -10,30 +10,30 @@ configuration.
    project root, then run `git init` if you want a fresh history.
 2. Replace every placeholder listed in the table below across files **and**
    file/directory names that contain a placeholder (for example
-   `Installer/Linux/<APP_BINARY>.sh`, `Installer/Linux/<APP_BINARY>.desktop`,
-   `Installer/Linux/<APP_BINARY>.png`, and
-   `Installer/*/packages/<APP_BUNDLE_ID>/`).
+   `Installer/Linux/jsoneditor.sh`, `Installer/Linux/jsoneditor.desktop`,
+   `Installer/Linux/jsoneditor.png`, and
+   `Installer/*/packages/com.mjselan.jsoneditor/`).
 3. `src/main.cpp` and `tests/test_app.cpp` already exist as minimal stubs.
    Replace them with your application code as needed.
-4. Create a 256x256 PNG icon at `Installer/Linux/<APP_BINARY>.png` before
+4. Create a 256x256 PNG icon at `Installer/Linux/jsoneditor.png` before
    you run `Installer/Linux/linuxdeploy.sh`.
 5. Keep `docs/CONVENTIONS.md` and update the platform skills when your
    build/packaging options change.
 
 > **Note:** CI fails on the unedited `OpenCode-Qt` template because
-> `<APP_NAME>` and `<APP_BINARY>` contain `<` and `>` characters, which are
+> `JsonEditor` and `jsoneditor` contain `<` and `>` characters, which are
 > invalid in CMake project/executable names. Use `[skip ci]` in commit
 > messages for commits to `OpenCode-Qt` itself.
 
 | Placeholder | Replace with |
 |---|---|
-| `<APP_NAME>` | Project/executable target name, e.g. `MyApp` |
-| `<APP_BINARY>` | Binary/launcher name, e.g. `myapp` |
-| `<APP_BUNDLE_ID>` | macOS bundle identifier and installer component id, e.g. `com.example.myapp` |
-| `<APP_DISPLAY_NAME>` | Human-readable application name, e.g. `My App` |
-| `<APP_ENV_PREFIX>_` | Environment-variable prefix, e.g. `MYAPP_` |
-| `<GITHUB_OWNER>` | GitHub user/org for releases and links |
-| `<COPYRIGHT_OWNER>` | Copyright holder and installer publisher |
+| `JsonEditor` | Project/executable target name, e.g. `MyApp` |
+| `jsoneditor` | Binary/launcher name, e.g. `myapp` |
+| `com.mjselan.jsoneditor` | macOS bundle identifier and installer component id, e.g. `com.example.myapp` |
+| `Json Editor` | Human-readable application name, e.g. `My App` |
+| `JSON_EDITOR_` | Environment-variable prefix, e.g. `MYAPP_` |
+| `mjselan` | GitHub user/org for releases and links |
+| `mjselan` | Copyright holder and installer publisher |
 
 ## 2. First-time build
 

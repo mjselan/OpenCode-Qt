@@ -1,6 +1,6 @@
 ---
 name: Packaging - Windows
-description: Stage and verify the Windows offline installer for <APP_NAME> with windeployqt + Qt Installer Framework (binarycreator), including the MSVC CRT, Start Menu shortcuts, silent install, and upgrade-overwrite behaviour. Use when packaging, installing, upgrading, or debugging the Windows -windows-offline.exe installer.
+description: Stage and verify the Windows offline installer for JsonEditor with windeployqt + Qt Installer Framework (binarycreator), including the MSVC CRT, Start Menu shortcuts, silent install, and upgrade-overwrite behaviour. Use when packaging, installing, upgrading, or debugging the Windows -windows-offline.exe installer.
 ---
 
 # Packaging - Windows
@@ -11,7 +11,7 @@ repo root: **deploy** (stage a self-contained tree) then
 **make-installer** (wrap it). Sources: `Installer/README.md`,
 `Installer/Windows/windeploy.bat`, `Installer/Windows/make-installer.bat`,
 `Installer/Windows/config/*`,
-`Installer/Windows/packages/<APP_BUNDLE_ID>/meta/*`,
+`Installer/Windows/packages/com.mjselan.jsoneditor/meta/*`,
 `tools/windows/devcmd.bat`. Build environment first: skill
 `build-environment-windows`.
 
@@ -22,8 +22,8 @@ tools\windows\devcmd.bat Installer\Windows\windeploy.bat
 tools\windows\devcmd.bat Installer\Windows\make-installer.bat
 ```
 
-Output: `Installer\Windows\<APP_NAME>-<version>-windows-offline.exe`,
-where `<version>` is `$<APP_ENV_PREFIX>_VERSION` if set, else parsed
+Output: `Installer\Windows\JsonEditor-<version>-windows-offline.exe`,
+where `<version>` is `$JSON_EDITOR_VERSION` if set, else parsed
 from `CMakeLists.txt` `project(VERSION ...)` (currently 0.1.0).
 
 CI note: when run under GitHub Actions (`VSCMD_VER` set by
@@ -41,17 +41,17 @@ on `git diff --exit-code -- Installer` drift), shared `style.qss` /
 `controlscript.qs` (canonical source
 `Installer/Windows/config/`), tag-driven `v*` releases with
 `[skip ci]` caveat, and "bundle the runtime, not the OS". Component
-id is `<APP_BUNDLE_ID>` on every platform; the app's license text
+id is `com.mjselan.jsoneditor` on every platform; the app's license text
 (under `meta/`) is presented in the wizard for acceptance.
 
 ## Step 1 - `windeploy.bat` (stage)
 
-Stages into `Installer\Windows\packages\<APP_BUNDLE_ID>\data`
+Stages into `Installer\Windows\packages\com.mjselan.jsoneditor\data`
 (gitignored, wiped at the start of every run):
 
 1. Configure + build the `release` preset
-   (`<APP_ENV_PREFIX>_SKIP_BUILD=1` reuses `build\release`).
-2. Copy `<APP_BINARY>.exe`; run `windeployqt6`/`windeployqt` from
+   (`JSON_EDITOR_SKIP_BUILD=1` reuses `build\release`).
+2. Copy `jsoneditor.exe`; run `windeployqt6`/`windeployqt` from
    `%QT_DIR%\bin` with `--no-translations` (UI is English-only),
    `--no-system-d3d-compiler`, `--no-opengl-sw`. It stages
    `Qt6*.dll` + platform/style/imageformat plugins + `dxil.dll`/
@@ -72,7 +72,7 @@ script.
 
 - Runs the version sync (above; skipped with a warning if `cmake`
   is not on `PATH`).
-- Verifies the staged `<APP_BINARY>.exe` exists - if not, you
+- Verifies the staged `jsoneditor.exe` exists - if not, you
   skipped step 1.
 - Finds `binarycreator.exe`: `IFW_BIN` override (file **or** its
   `bin` directory) -> sibling `Tools\QtInstallerFramework` of the
@@ -82,20 +82,20 @@ script.
 - Runs `binarycreator --config config\config.xml --packages packages
   --offline-only <output>` and verifies the output exists.
 
-`config/config.xml`: `TargetDir=@ApplicationsDir@/<APP_NAME>`
-(default `C:\Program Files\<APP_NAME>`), `StartMenuDir`,
+`config/config.xml`: `TargetDir=@ApplicationsDir@/JsonEditor`
+(default `C:\Program Files\JsonEditor`), `StartMenuDir`,
 `AllowNonAsciiCharacters`/`AllowSpaceInPath=true`.
 
 Environment overrides: `IFW_BIN`, `QT_DIR`,
-`<APP_ENV_PREFIX>_VERSION`, plus `windeploy.bat`'s `QT_DIR`,
-`VC_REDIST_ROOT`, `<APP_ENV_PREFIX>_SKIP_BUILD`.
+`JSON_EDITOR_VERSION`, plus `windeploy.bat`'s `QT_DIR`,
+`VC_REDIST_ROOT`, `JSON_EDITOR_SKIP_BUILD`.
 
 ## What the installer does at install time
 
 `meta/installscript.qs` (`systemInfo.productType === "windows"`):
 
 - Start Menu shortcuts: app and `maintenancetool.exe`
-  ("Uninstall <APP_DISPLAY_NAME>"), icons from the exe. IFW operations
+  ("Uninstall Json Editor"), icons from the exe. IFW operations
   are transactional, so uninstall removes them.
 - Add `RegisterFileType` operations here if the app registers file
   types; keep the extension, MIME type, icon, and ProgId in one place.
@@ -110,11 +110,11 @@ same directory" is the highest-value manual check.
 ## Install / uninstall / silent
 
 ```bat
-:: GUI wizard (default target C:\Program Files\<APP_NAME>)
-Installer\Windows\<APP_NAME>-<version>-windows-offline.exe
+:: GUI wizard (default target C:\Program Files\JsonEditor)
+Installer\Windows\JsonEditor-<version>-windows-offline.exe
 
 :: Silent / unattended
-Installer\Windows\<APP_NAME>-<version>-windows-offline.exe install --default-answer --confirm-command TargetDir=C:/path/to/install
+Installer\Windows\JsonEditor-<version>-windows-offline.exe install --default-answer --confirm-command TargetDir=C:/path/to/install
 
 :: Uninstall: Start Menu entry, install dir, or Settings > Installed Apps
 maintenancetool.exe

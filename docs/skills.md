@@ -1,6 +1,6 @@
 # Agent skills: build environment & packaging
 
-Project skills for **<APP_NAME>** live in [`.opencode/skills/`](../.opencode/skills/)
+Project skills for **JsonEditor** live in [`.opencode/skills/`](../.opencode/skills/)
 (OpenCode project scope) - one `SKILL.md` per skill, discovered by
 directory name. They are distilled from the repo (`README.md`,
 `CMakeLists.txt`, `CMakePresets.json`, `docs/packagingGeneral.md`,
@@ -57,7 +57,7 @@ fact) in the skills above. Ordered roughly by value:
    assets, build provenance/SBOM, an IFW update feed / auto-update
    channel (installers are `--offline-only`), downgrade policy.
 5. **Third-party license bundle** in the installer (e.g. Qt LGPL and
-   ICU notices) alongside <APP_NAME>'s own license text.
+   ICU notices) alongside JsonEditor's own license text.
 6. **Automated install/upgrade/uninstall tests.** Docs require
    manual install-over-self and cold/warm launch checks per platform;
    nothing is scripted (Windows staging has no smoke launch, unlike
@@ -90,7 +90,7 @@ fact) in the skills above. Ordered roughly by value:
 
 ### Doc sync rule
 
-- When updating `<APP_NAME>` (`CMakeLists.txt` Qt modules such
+- When updating `JsonEditor` (`CMakeLists.txt` Qt modules such
   as `Core Gui Widgets` + `Test`, installer output filenames, or
   `Info.plist`/desktop entries), update the matching
   `.opencode/skills/*/SKILL.md` and this index in the same change.

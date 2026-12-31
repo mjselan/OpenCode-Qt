@@ -4,9 +4,9 @@
 
 Replace these when starting a project:
 
-- `<APP_NAME>` - project and display target name
-- `<APP_BINARY>` - executable / binary target name
-- `<APP_BUNDLE_ID>` - macOS bundle identifier and installer component id
+- `JsonEditor` - project and display target name
+- `jsoneditor` - executable / binary target name
+- `com.mjselan.jsoneditor` - macOS bundle identifier and installer component id
 - Qt minimum version: 6.5
 - C++ standard: C++20
 

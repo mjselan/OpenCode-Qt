@@ -3,19 +3,19 @@ rem ============================================================================
 rem windeploy.bat - stage the runnable app tree for the Qt Installer Framework.
 rem
 rem 1. Configures + builds the Release preset (devcmd.bat: MSVC + Qt + Ninja).
-rem 2. Stages <APP_BINARY>.exe and runs windeployqt next to it, which
+rem 2. Stages jsoneditor.exe and runs windeployqt next to it, which
 rem    copies the required Qt DLLs, plugins and translations.
 rem 3. Adds the MSVC C runtime DLLs (no vc_redist.exe dependency).
 rem
 rem Usage:  tools\windows\devcmd.bat Installer\Windows\windeploy.bat
-rem Output: Installer\Windows\packages\<APP_BUNDLE_ID>\data
+rem Output: Installer\Windows\packages\com.mjselan.jsoneditor\data
 rem
 rem Environment overrides (all optional):
 rem   QT_DIR                   Qt MSVC kit root (probed by tools/find_env.py)
 rem   VC_REDIST_ROOT           MSVC redist root holding versioned subdirs
 rem                            (default: auto-detected from the active MSVC
 rem                            environment or the Visual Studio install)
-rem   <APP_ENV_PREFIX>_SKIP_BUILD=1  reuse the existing build\release tree
+rem   JSON_EDITOR_SKIP_BUILD=1  reuse the existing build\release tree
 rem                            instead of rebuilding the Release preset.
 rem
 rem When run inside an already-initialized MSVC environment (VSCMD_VER is set,
@@ -28,7 +28,7 @@ setlocal EnableExtensions
 rem --- Locate the repo root (two levels above this script) --------------------
 set "SCRIPT_DIR=%~dp0"
 for %%I in ("%SCRIPT_DIR%..\..") do set "REPO_ROOT=%%~fI"
-set "PKG=%REPO_ROOT%\Installer\Windows\packages\<APP_BUNDLE_ID>"
+set "PKG=%REPO_ROOT%\Installer\Windows\packages\com.mjselan.jsoneditor"
 set "DATA=%PKG%\data"
 if not defined QT_DIR (
     for /f "delims=" %%Q in ('python "%REPO_ROOT%\tools\find_env.py" --qt-dir 2^>nul') do set "QT_DIR=%%Q"
@@ -36,8 +36,8 @@ if not defined QT_DIR (
 if not defined QT_DIR set "QT_DIR=C:\Qt\6.11.1\msvc2022_64"
 
 echo [1/4] Building Release preset...
-if defined <APP_ENV_PREFIX>_SKIP_BUILD (
-    echo       <APP_ENV_PREFIX>_SKIP_BUILD=1 - reusing the existing build tree.
+if defined JSON_EDITOR_SKIP_BUILD (
+    echo       JSON_EDITOR_SKIP_BUILD=1 - reusing the existing build tree.
 ) else if defined VSCMD_VER (
     rem NOTE: never echo a ")." sequence inside a block - cmd parses the
     rem ")"/"." as block end + stray token (". was unexpected at this time").
@@ -56,15 +56,15 @@ if defined <APP_ENV_PREFIX>_SKIP_BUILD (
     if errorlevel 1 goto :fail
     popd
 )
-if not exist "%REPO_ROOT%\build\release\<APP_BINARY>.exe" (
-    echo ERROR: build\release\<APP_BINARY>.exe not found after build.
+if not exist "%REPO_ROOT%\build\release\jsoneditor.exe" (
+    echo ERROR: build\release\jsoneditor.exe not found after build.
     goto :fail
 )
 
 echo [2/4] Cleaning and staging deploy directory...
 if exist "%DATA%" rmdir /s /q "%DATA%"
 mkdir "%DATA%" 2>nul
-copy /y "%REPO_ROOT%\build\release\<APP_BINARY>.exe" "%DATA%\" >nul
+copy /y "%REPO_ROOT%\build\release\jsoneditor.exe" "%DATA%\" >nul
 if errorlevel 1 goto :fail
 
 echo [3/4] Running windeployqt...
@@ -84,7 +84,7 @@ if not exist "%WINDEPLOYQT%" (
     --no-translations ^
     --no-system-d3d-compiler ^
     --no-opengl-sw ^
-    "%DATA%\<APP_BINARY>.exe"
+    "%DATA%\jsoneditor.exe"
 if errorlevel 1 goto :fail
 rem windeployqt drops vc_redist.x64.exe unless told otherwise; the explicit CRT
 rem DLLs staged below supersede it, so delete the redundant bootstrapper.

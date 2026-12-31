@@ -1,6 +1,6 @@
 ---
 name: Packaging - Linux
-description: Stage and verify the Linux offline installer for <APP_NAME> - ldd/patchelf runtime bundling into a self-contained tree with qt.conf/RPATH, the launcher-wrapper preflight, and the Qt Installer Framework .run wrapper. Use when packaging, debugging, or releasing the Linux installer, or when the packaged app fails to start with platform-plugin errors.
+description: Stage and verify the Linux offline installer for JsonEditor - ldd/patchelf runtime bundling into a self-contained tree with qt.conf/RPATH, the launcher-wrapper preflight, and the Qt Installer Framework .run wrapper. Use when packaging, debugging, or releasing the Linux installer, or when the packaged app fails to start with platform-plugin errors.
 ---
 
 # Packaging - Linux
@@ -10,29 +10,29 @@ prefer 4.11, `binarycreator`) around a hand-assembled, self-contained
 tree (there is no `linuxdeployqt` in Qt 6 for this). Two steps, always
 in order, from the repo root: **deploy** (stage the tree) then
 **make-installer** (wrap it). Sources: `Installer/Linux/linuxdeploy.sh`,
-`Installer/Linux/make-installer.sh`, `Installer/Linux/<APP_BINARY>.sh`,
-`Installer/Linux/<APP_BINARY>.desktop`, `config/*`, and
-`packages/<APP_BUNDLE_ID>/meta/*`. Build environment first: skill
+`Installer/Linux/make-installer.sh`, `Installer/Linux/jsoneditor.sh`,
+`Installer/Linux/jsoneditor.desktop`, `config/*`, and
+`packages/com.mjselan.jsoneditor/meta/*`. Build environment first: skill
 `build-environment-linux`.
 
-Outputs: `<APP_NAME>-<version>-linux-offline.run`.
+Outputs: `JsonEditor-<version>-linux-offline.run`.
 
 ## Commands
 
 ```bash
 ./Installer/Linux/linuxdeploy.sh   # Qt auto-located by tools/find_env.py; QT_DIR=... only to override
 ./Installer/Linux/make-installer.sh
-chmod +x Installer/Linux/<APP_NAME>-<version>-linux-offline.run
-./Installer/Linux/<APP_NAME>-<version>-linux-offline.run
+chmod +x Installer/Linux/JsonEditor-<version>-linux-offline.run
+./Installer/Linux/JsonEditor-<version>-linux-offline.run
 ```
 
 Run on **Ubuntu 24.04 x86_64** (oldest supported). `linuxdeploy.sh`
 dies on non-Linux and on any arch but x86_64. Prerequisites beyond a
 normal build: `patchelf` (`sudo apt install patchelf`), plus the full
 XCB/Wayland runtime library list in the `build-environment-linux`
-skill. Overrides: `QT_DIR`, `<APP_ENV_PREFIX>_PRESET` (default
+skill. Overrides: `QT_DIR`, `JSON_EDITOR_PRESET` (default
 `release`), and in make-installer `IFW_BIN`, `IFW_VERSION` (default
-4.11), `<APP_ENV_PREFIX>_VERSION`. Tool discovery and cross-platform
+4.11), `JSON_EDITOR_VERSION`. Tool discovery and cross-platform
 packaging rules live in [`docs/qtenv.md`](../../../docs/qtenv.md) and
 [`docs/packagingGeneral.md`](../../../docs/packagingGeneral.md): one
 version source in `CMakeLists.txt`, synced metadata via
@@ -43,14 +43,14 @@ version source in `CMakeLists.txt`, synced metadata via
 ## Step 1 - `linuxdeploy.sh` (stage)
 
 `set -Eeuo pipefail`. Stages into
-`Installer/Linux/packages/<APP_BUNDLE_ID>/data/` (gitignored, wiped
+`Installer/Linux/packages/com.mjselan.jsoneditor/data/` (gitignored, wiped
 each run):
 
-1. Build `<APP_ENV_PREFIX>_PRESET` (default `release`, target
-   `<APP_BINARY>`).
-2. Stage the binary as `<APP_BINARY>.bin` (`strip --strip-unneeded` if
-   available) and the committed launcher wrapper `<APP_BINARY>.sh` as
-   `<APP_BINARY>`. The wrapper keeps the `<APP_BINARY>` name so
+1. Build `JSON_EDITOR_PRESET` (default `release`, target
+   `jsoneditor`).
+2. Stage the binary as `jsoneditor.bin` (`strip --strip-unneeded` if
+   available) and the committed launcher wrapper `jsoneditor.sh` as
+   `jsoneditor`. The wrapper keeps the `jsoneditor` name so
    `.desktop` files and user habits are unaffected; it preflights
    system SONAMEs (below) then `exec`s the real binary - the check is
    advisory and never blocks launch.
@@ -74,7 +74,7 @@ each run):
    `Plugins=plugins`) and `patchelf` RPATHs -
    `$ORIGIN/lib` on the binary, `$ORIGIN` on staged libs,
    `$ORIGIN/../../lib` on plugins. No `LD_LIBRARY_PATH` needed.
-6. Stage `<APP_BINARY>.png` + `<APP_BINARY>.desktop` (reference
+6. Stage `jsoneditor.png` + `jsoneditor.desktop` (reference
    copies).
 7. Self-containment audit: with `LD_LIBRARY_PATH=<staged>/lib`,
    every bundled Qt/ICU SONAME of the binary **and
@@ -86,7 +86,7 @@ each run):
    via `objdump -T`, compared to 2.39 (Ubuntu 24.04). Newer =
    loud warning to build on 24.04 itself.
 
-## Launcher wrapper (`<APP_BINARY>.sh`)
+## Launcher wrapper (`jsoneditor.sh`)
 
 Before exec, checks the install tree is complete (binary, `qt.conf`,
 `libqxcb.so`, `libQt6XcbQpa/WaylandClient/OpenGL/Network/Svg`) and
@@ -95,13 +95,13 @@ preflights the system SONAMEs the xcb/Wayland plugins need
 fontconfig, freetype, dbus, glib...) via `ldconfig -p`. Missing ones
 print the exact `sudo apt install ...` line (same package list as
 `release.yml`) instead of Qt's cryptic platform-plugin error, then
-tries to start anyway. `<APP_ENV_PREFIX>_LDCONFIG` is overridable for
+tries to start anyway. `JSON_EDITOR_LDCONFIG` is overridable for
 tests.
 
 ## Step 2 - `make-installer.sh` (wrap)
 
-- Requires staged `<APP_BINARY>.bin`, launcher,
-  `plugins/platforms/libqxcb.so`, `qt.conf`, `<APP_BINARY>.png`.
+- Requires staged `jsoneditor.bin`, launcher,
+  `plugins/platforms/libqxcb.so`, `qt.conf`, `jsoneditor.png`.
 - Runs the version sync; `ldd` audit: no `not found`, no repo
   `build/`/`out/` paths in the binary's deps.
 - **Smoke test:** launches the staged launcher with
@@ -113,23 +113,23 @@ tests.
   `Tools/QtInstallerFramework` of `$QT_DIR` / `~/Qt/Tools/...`
   (prefer `IFW_VERSION`, default 4.11).
 - `binarycreator --offline-only [--template installerbase]
-  <APP_NAME>-<version>-linux-offline.run`, then `chmod +x`.
+  JsonEditor-<version>-linux-offline.run`, then `chmod +x`.
 
-`config/config.xml`: `TargetDir=@HomeDir@/<APP_NAME>` (no sudo
-needed; `--root /opt/<APP_NAME>` for system-wide - see script
+`config/config.xml`: `TargetDir=@HomeDir@/JsonEditor` (no sudo
+needed; `--root /opt/JsonEditor` for system-wide - see script
 output), shared `style.qss`/`controlscript.qs`.
 `meta/installscript.qs` (branched on `kernelType === "linux"`, since
 `productType` is the distro id here): `chmod +x` on launcher and
 binary (the bit can be lost in the archive), and
 `CreateDesktopEntry` writing
-`~/.local/share/applications/<APP_BINARY>.desktop` with
-`Exec=@TargetDir@/<APP_BINARY> %F`,
-`Icon=@TargetDir@/<APP_BINARY>.png`, `Categories=Development;Utility;`.
+`~/.local/share/applications/jsoneditor.desktop` with
+`Exec=@TargetDir@/jsoneditor %F`,
+`Icon=@TargetDir@/jsoneditor.png`, `Categories=Development;Utility;`.
 Add a `MimeType=` line if the app registers file types. All
 transactional - uninstall removes the entry with the files. Note the
 desktop entry points at the **installed** PNG, so no
 hicolor/`gtk-update-icon-cache` step is needed; the committed
-`<APP_BINARY>.desktop` in `Installer/Linux/` (with
+`jsoneditor.desktop` in `Installer/Linux/` (with
 `X-AppImage-Version=0.1.0`) is a reference copy.
 
 ## Troubleshooting (packaged app won't start)
@@ -141,8 +141,8 @@ bug - install the apt list (wrapper prints it). Confirm on any
 machine (empty output = good):
 
 ```bash
-ldd ~/<APP_NAME>/plugins/platforms/libqxcb.so | grep "not found"
-ldd ~/<APP_NAME>/<APP_BINARY>.bin | grep "not found"
+ldd ~/JsonEditor/plugins/platforms/libqxcb.so | grep "not found"
+ldd ~/JsonEditor/jsoneditor.bin | grep "not found"
 ```
 
 "Incomplete installation" from the wrapper = partial copy / failed
@@ -152,7 +152,7 @@ rebuild on 24.04.
 
 ## Verify before tagging
 
-1. Clean Ubuntu 24.04 VM (no Qt): install (default `~/<APP_NAME>`
+1. Clean Ubuntu 24.04 VM (no Qt): install (default `~/JsonEditor`
    and `--root /opt/...`), launch via launcher + desktop entry.
 2. Exercise the app's main workflow and any registered file types
    via file manager (cold and warm start).
@@ -170,7 +170,7 @@ rebuild on 24.04.
 - x86_64 only - no aarch64 Linux build/packaging path.
 - No `desktop-file-validate`, `lintian`, or metainfo/AppStream file;
   no scalable icon set (single 256x256 PNG; install it as
-  `hicolor/256x256/apps/<APP_BINARY>.png` if you add CMake `install()`
+  `hicolor/256x256/apps/jsoneditor.png` if you add CMake `install()`
   rules).
 - No checksums/signature for the `.run`, no auto-update feed
   (`--offline-only`), no documented per-user vs system-wide

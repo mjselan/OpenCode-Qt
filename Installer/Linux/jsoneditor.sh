@@ -1,5 +1,5 @@
 #!/bin/sh
-# <APP_NAME> launcher wrapper (POSIX sh).
+# JsonEditor launcher wrapper (POSIX sh).
 #
 # The Qt runtime ships inside the install dir (lib/ + plugins/ resolved via
 # RPATH and qt.conf), but the Qt platform plugins additionally need a small
@@ -12,11 +12,11 @@
 # The check is advisory only: the real binary is always exec'd, so a false
 # positive can never block a working setup.
 #
-# For tests, <APP_ENV_PREFIX>_LDCONFIG can point at a fake ldconfig binary.
+# For tests, JSON_EDITOR_LDCONFIG can point at a fake ldconfig binary.
 set -u
 
 APP_DIR="$(dirname "$(readlink -f "$0")")"
-BIN="$APP_DIR/<APP_BINARY>.bin"
+BIN="$APP_DIR/jsoneditor.bin"
 
 # Sanity check the install tree itself: if the bundled Qt platform stack is
 # incomplete (partial copy, failed install), Qt dies with "could not load
@@ -40,7 +40,7 @@ for required in \
 done
 if [ "$bundled_ok" -eq 0 ]; then
     cat >&2 <<EOF
-<APP_NAME>: the installation looks incomplete (missing bundled files).
+JsonEditor: the installation looks incomplete (missing bundled files).
 Reinstall the application; if the problem persists, rerun
 Installer/Linux/linuxdeploy.sh before rebuilding the installer.
 EOF
@@ -57,7 +57,7 @@ CHECK_LIBS="libxcb-cursor.so.0 libxcb-icccm.so.4 libxcb-image.so.0
     libwayland-egl.so.1 libEGL.so.1 libGL.so.1 libOpenGL.so.0 libdrm.so.2
     libfontconfig.so.1 libfreetype.so.6 libdbus-1.so.3 libglib-2.0.so.0"
 
-LDCONFIG="${<APP_ENV_PREFIX>_LDCONFIG:-ldconfig}"
+LDCONFIG="${JSON_EDITOR_LDCONFIG:-ldconfig}"
 if command -v "$LDCONFIG" >/dev/null 2>&1; then
     cache="$("$LDCONFIG" -p 2>/dev/null)"
     missing=""
@@ -69,7 +69,7 @@ if command -v "$LDCONFIG" >/dev/null 2>&1; then
     done
     if [ -n "$missing" ]; then
         cat >&2 <<EOF
-<APP_NAME>: missing system libraries:$missing
+JsonEditor: missing system libraries:$missing
 The bundled Qt platform plugins (xcb/Wayland) need these from Ubuntu.
 Install them with:
   sudo apt install libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \\

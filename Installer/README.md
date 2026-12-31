@@ -25,7 +25,7 @@ tools\windows\devcmd.bat Installer\Windows\make-installer.bat
 ./Installer/MacOS/macdeploy.sh
 ./Installer/MacOS/make-installer.sh
 # Universal Intel + Apple Silicon:
-# <APP_ENV_PREFIX>_PRESET=macos-universal ./Installer/MacOS/macdeploy.sh
+# JSON_EDITOR_PRESET=macos-universal ./Installer/MacOS/macdeploy.sh
 # ./Installer/MacOS/make-installer.sh
 ./Installer/Linux/linuxdeploy.sh   # Qt found automatically (tools/find_env.py); set QT_DIR only to override
 ./Installer/Linux/make-installer.sh

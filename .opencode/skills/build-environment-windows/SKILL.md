@@ -1,11 +1,11 @@
 ---
 name: Build Environment - Windows
-description: Set up and verify the Windows (MSVC + Qt 6 + Ninja) build environment for <APP_NAME>, then configure, build, test, and run it with the CMake presets. Use for Windows build setup, devcmd.bat, QT_DIR/VS_DIR problems, or a first Windows compile.
+description: Set up and verify the Windows (MSVC + Qt 6 + Ninja) build environment for JsonEditor, then configure, build, test, and run it with the CMake presets. Use for Windows build setup, devcmd.bat, QT_DIR/VS_DIR problems, or a first Windows compile.
 ---
 
 # Build Environment - Windows
 
-<APP_NAME>, Qt 6 Widgets / C++20 / CMake presets. Repo root is the
+JsonEditor, Qt 6 Widgets / C++20 / CMake presets. Repo root is the
 directory containing `CMakeLists.txt` and `CMakePresets.json`; run
 every command below from there unless stated otherwise. Source of
 truth: `tools/windows/devcmd.bat`, `CMakeLists.txt`, `CMakePresets.json`.
@@ -109,7 +109,7 @@ Presets (`CMakePresets.json`): generator Ninja,
 cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
-build\debug\<APP_BINARY>.exe
+build\debug\jsoneditor.exe
 ```
 
 Notes:
@@ -123,7 +123,7 @@ Notes:
 - MSVC builds use `/W4 /utf-8` (set in `CMakeLists.txt`); C++20,
   extensions off. Do not invoke `moc`/`uic`/`rcc` manually -
   `qt_standard_project_setup()` enables AUTOMOC/AUTOUIC/AUTORCC.
-- Target is `WIN32` (`qt_add_executable(<APP_BINARY> WIN32 ...)`), so
+- Target is `WIN32` (`qt_add_executable(jsoneditor WIN32 ...)`), so
   the built exe has no console window.
 - Add an `.rc`/icon resource via CMake if the project needs one.
 

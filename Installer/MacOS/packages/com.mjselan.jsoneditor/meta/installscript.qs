@@ -1,4 +1,4 @@
-// Component script for the macOS <APP_BUNDLE_ID> package.
+// Component script for the macOS com.mjselan.jsoneditor package.
 // The app bundle is extracted by IFW's default operations; macOS has no
 // Start Menu shortcut operation. Add bundle/document-type registration in
 // the deployment script if the app needs it.

@@ -1,4 +1,4 @@
-// Component script for <APP_BUNDLE_ID>.
+// Component script for com.mjselan.jsoneditor.
 // Adds Start Menu shortcuts on install; IFW removes them again on uninstall
 // because CreateShortcut operations are transactional.
 // Add project-specific file-type registrations here if the app needs them.
@@ -13,12 +13,12 @@ Component.prototype.createOperations = function()
     component.createOperations();
 
     if (systemInfo.productType === "windows") {
-        var appExe = "@TargetDir@/<APP_BINARY>.exe";
+        var appExe = "@TargetDir@/jsoneditor.exe";
 
         // Application shortcut in Start Menu
         component.addOperation("CreateShortcut",
             appExe,
-            "@StartMenuDir@/<APP_NAME>.lnk",
+            "@StartMenuDir@/JsonEditor.lnk",
             "iconPath=" + appExe,
             "iconId=0",
             "workingDirectory=@TargetDir@");
@@ -27,7 +27,7 @@ Component.prototype.createOperations = function()
         var maint = "@TargetDir@/maintenancetool.exe";
         component.addOperation("CreateShortcut",
             maint,
-            "@StartMenuDir@/Uninstall <APP_NAME>.lnk",
+            "@StartMenuDir@/Uninstall JsonEditor.lnk",
             "iconPath=" + maint,
             "iconId=0",
             "workingDirectory=@TargetDir@");

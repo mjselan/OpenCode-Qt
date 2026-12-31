@@ -1,11 +1,11 @@
 ---
 name: Build Environment - macOS
-description: Set up and verify the macOS (Apple Clang/Xcode + Qt 6 + Ninja) build environment for <APP_NAME>, then configure, build, test, and run the .app bundle with the CMake presets, including the universal Intel+Apple Silicon preset. Use for macOS build setup, QT_DIR/Homebrew problems, or a first Mac compile.
+description: Set up and verify the macOS (Apple Clang/Xcode + Qt 6 + Ninja) build environment for JsonEditor, then configure, build, test, and run the .app bundle with the CMake presets, including the universal Intel+Apple Silicon preset. Use for macOS build setup, QT_DIR/Homebrew problems, or a first Mac compile.
 ---
 
 # Build Environment - macOS
 
-<APP_NAME>, Qt 6 Widgets / C++20 / CMake presets. Repo root is the
+JsonEditor, Qt 6 Widgets / C++20 / CMake presets. Repo root is the
 directory containing `CMakeLists.txt` and `CMakePresets.json`; run every
 command below from there. Source of truth: `CMakeLists.txt`
 (`APPLE` bundle block), `CMakePresets.json` (`macos-universal`),
@@ -64,7 +64,7 @@ Presets (`CMakePresets.json`): generator Ninja,
 QT_DIR="$(brew --prefix qt)" cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
-./build/debug/<APP_NAME>.app/Contents/MacOS/<APP_NAME>
+./build/debug/JsonEditor.app/Contents/MacOS/JsonEditor
 ```
 
 With a standalone Qt kit, set `QT_DIR` to that kit instead of the
@@ -72,12 +72,12 @@ Homebrew prefix. Notes:
 
 - **The build product is a real app bundle, not a bare executable.**
   `CMakeLists.txt` sets `MACOSX_BUNDLE TRUE`,
-  `OUTPUT_NAME "<APP_NAME>"`, and bundle id `<APP_BUNDLE_ID>`.
+  `OUTPUT_NAME "JsonEditor"`, and bundle id `com.mjselan.jsoneditor`.
   `macdeployqt` and the Installer Framework expect
   `Contents/MacOS/...` layout and reject a bare binary, so never strip
   the bundle properties.
 - Run the app from inside the bundle as above; opening the `.app` with
-  `open build/debug/<APP_NAME>.app` also works.
+  `open build/debug/JsonEditor.app` also works.
 - The starter `test_app` target sets `QT_QPA_PLATFORM=offscreen` via
   CTest, so tests pass headless. CI macOS runs on `macos-15` (arm64)
   with Qt 6.11.1 (`clang_64`) installed via
@@ -100,7 +100,7 @@ Preset `macos-universal`: Release, `BUILD_TESTING=OFF`,
 ```bash
 QT_DIR=/path/to/Qt/6.11.1/macos cmake --preset macos-universal
 cmake --build --preset macos-universal
-./build/macos-universal/<APP_NAME>.app/Contents/MacOS/<APP_NAME>
+./build/macos-universal/JsonEditor.app/Contents/MacOS/JsonEditor
 ```
 
 Constraints:

@@ -1,6 +1,6 @@
 ---
 name: Packaging - macOS
-description: Stage and verify the macOS installer for <APP_NAME> - macdeployqt bundle deployment, Info.plist metadata, and both the native drag-and-drop DMG (default) and the optional Qt Installer Framework DMG. Use when packaging, debugging, signing, or releasing the macOS .dmg, or building the universal Intel+Apple Silicon image.
+description: Stage and verify the macOS installer for JsonEditor - macdeployqt bundle deployment, Info.plist metadata, and both the native drag-and-drop DMG (default) and the optional Qt Installer Framework DMG. Use when packaging, debugging, signing, or releasing the macOS .dmg, or building the universal Intel+Apple Silicon image.
 ---
 
 # Packaging - macOS
@@ -10,11 +10,11 @@ Two steps, always in order, from the repo root: **deploy** the
 formats exist: native DMG (default, no IFW needed) and IFW DMG
 (optional wizard). Sources: `Installer/MacOS/macdeploy.sh`,
 `Installer/MacOS/make-installer.sh`, `Installer/MacOS/config/*`,
-`Installer/MacOS/packages/<APP_BUNDLE_ID>/meta/*`. Build environment
+`Installer/MacOS/packages/com.mjselan.jsoneditor/meta/*`. Build environment
 first: skill `build-environment-macos`.
 
-Outputs: native DMG `<APP_NAME>-<version>-macos.dmg`, IFW DMG
-`<APP_NAME>-<version>-macos-offline.dmg`.
+Outputs: native DMG `JsonEditor-<version>-macos.dmg`, IFW DMG
+`JsonEditor-<version>-macos-offline.dmg`.
 
 ## Commands
 
@@ -28,7 +28,7 @@ Outputs: native DMG `<APP_NAME>-<version>-macos.dmg`, IFW DMG
 Universal (Intel + Apple Silicon):
 
 ```bash
-<APP_ENV_PREFIX>_PRESET=macos-universal QT_DIR=/path/to/Qt/6.11.1/macos ./Installer/MacOS/macdeploy.sh
+JSON_EDITOR_PRESET=macos-universal QT_DIR=/path/to/Qt/6.11.1/macos ./Installer/MacOS/macdeploy.sh
 ./Installer/MacOS/make-installer.sh
 ```
 
@@ -53,14 +53,14 @@ Keep `Installer/MacOS/*.sh` committed with mode `100755`.
 `brew --prefix qt`; CMake via `PATH` or Qt's bundled Tools; Ninja via
 `PATH` or Qt's bundled Tools; `macdeployqt6` via `$MACDEPLOYQT` ->
 `$QT_DIR/bin` -> `PATH`. Overrides: `QT_DIR`, `MACDEPLOYQT`,
-`<APP_ENV_PREFIX>_PRESET` (default `release`), `CODESIGN_IDENTITY`.
+`JSON_EDITOR_PRESET` (default `release`), `CODESIGN_IDENTITY`.
 See [`docs/qtenv.md`](../../../docs/qtenv.md) for tool discovery.
 
-1. Build `<APP_ENV_PREFIX>_PRESET` (target `<APP_BINARY>`).
+1. Build `JSON_EDITOR_PRESET` (target `jsoneditor`).
 2. Wipe and recreate
-   `Installer/MacOS/packages/<APP_BUNDLE_ID>/data/`
+   `Installer/MacOS/packages/com.mjselan.jsoneditor/data/`
    (gitignored; per-platform dir, never clobbers Win/Linux staging).
-3. `ditto` the built `<APP_NAME>.app` into the data dir. If the app
+3. `ditto` the built `JsonEditor.app` into the data dir. If the app
    registers file types or document types, add them to the staged
    `Info.plist` with `/usr/libexec/PlistBuddy` *before* `macdeployqt`
    so an optional `-codesign` signs the final plist.
@@ -86,9 +86,9 @@ Formats (`INSTALLER_FORMAT=dmg|ifw|auto`, `--dmg`/`--ifw` flags;
 `auto` picks IFW if `binarycreator` is found, else native):
 
 - **Native DMG (default):** `ditto` app + `/Applications` symlink
-  into a temp stage, `hdiutil create -volname "<APP_NAME>"
+  into a temp stage, `hdiutil create -volname "JsonEditor"
   -format UDZO`, then `hdiutil verify`. Output
-  `Installer/MacOS/<APP_NAME>-<version>-macos.dmg`.
+  `Installer/MacOS/JsonEditor-<version>-macos.dmg`.
 - **IFW DMG (optional):** `binarycreator` discovery via `IFW_BIN`
   (file or its `bin` dir) -> `PATH` -> sibling
   `Tools/QtInstallerFramework` of `$QT_DIR` / `~/Qt/Tools/...`,
@@ -97,12 +97,12 @@ Formats (`INSTALLER_FORMAT=dmg|ifw|auto`, `--dmg`/`--ifw` flags;
   `--sign $IFW_SIGN_IDENTITY` if set. Output `...-macos-offline.dmg`,
   verified with `hdiutil verify`. This is an IFW wizard wrapped in a
   DMG, **not** an Apple `.pkg`; install target is
-  `@ApplicationsDir@/<APP_NAME>` (`config.xml`, also
+  `@ApplicationsDir@/JsonEditor` (`config.xml`, also
   `<WizardStyle>Mac</WizardStyle>`, shared `style.qss`/
   `controlscript.qs`). Without `IFW_SIGN_IDENTITY` the IFW wrapper
   app is unsigned.
 
-Version for the filename: `<APP_ENV_PREFIX>_VERSION`, else parsed
+Version for the filename: `JSON_EDITOR_VERSION`, else parsed
 from `CMakeLists.txt`, else `0.1.0` (script fallback - a wrong
 fallback means the parse broke; check rather than accept).
 
@@ -130,7 +130,7 @@ Rosetta 2 on Apple Silicon. For other presets set
 5. Universal: confirm both slices (`lipo -info`) before release.
 
 Manual re-attach to a release (maintainer only):
-`gh release upload vX.Y.Z Installer/MacOS/<APP_NAME>-*.dmg --clobber`
+`gh release upload vX.Y.Z Installer/MacOS/JsonEditor-*.dmg --clobber`
 (`brew install gh`, `gh auth login`).
 
 ## Not covered in the repo / known gaps

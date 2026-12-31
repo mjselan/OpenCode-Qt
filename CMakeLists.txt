@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(<APP_NAME>
+project(JsonEditor
     VERSION 0.1.0
-    DESCRIPTION "<APP_DISPLAY_NAME>"
+    DESCRIPTION "Json Editor"
     LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -23,17 +23,17 @@ endif()
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets)
 qt_standard_project_setup()
 
-qt_add_executable(<APP_BINARY> WIN32 src/main.cpp)
-target_link_libraries(<APP_BINARY> PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
-target_compile_definitions(<APP_BINARY> PUBLIC
-    "<APP_ENV_PREFIX>_VERSION=\"${PROJECT_VERSION}\"")
+qt_add_executable(jsoneditor WIN32 src/main.cpp)
+target_link_libraries(jsoneditor PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+target_compile_definitions(jsoneditor PUBLIC
+    "JSON_EDITOR_VERSION=\"${PROJECT_VERSION}\"")
 
 if(APPLE)
-    set_target_properties(<APP_BINARY> PROPERTIES
+    set_target_properties(jsoneditor PROPERTIES
         MACOSX_BUNDLE TRUE
-        OUTPUT_NAME "<APP_NAME>"
-        MACOSX_BUNDLE_BUNDLE_NAME "<APP_NAME>"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "<APP_BUNDLE_ID>"
+        OUTPUT_NAME "JsonEditor"
+        MACOSX_BUNDLE_BUNDLE_NAME "JsonEditor"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.mjselan.jsoneditor"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}")
 endif()

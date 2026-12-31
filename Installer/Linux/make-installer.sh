@@ -6,23 +6,23 @@
 # Framework 4.11 (binarycreator) and produces a self-contained offline
 # installer for Ubuntu 24.04 and later:
 #
-#   Installer/Linux/<APP_NAME>-<version>-linux-offline.run
+#   Installer/Linux/JsonEditor-<version>-linux-offline.run
 #
 # Examples:
 #   ./Installer/Linux/make-installer.sh
-#   <APP_ENV_PREFIX>_VERSION=0.1.0 ./Installer/Linux/make-installer.sh
+#   JSON_EDITOR_VERSION=0.1.0 ./Installer/Linux/make-installer.sh
 #
 # Optional environment variables:
 #   IFW_BIN                path to binarycreator (or its containing directory)
 #   IFW_VERSION            preferred Qt Installer Framework version (4.11)
-#   <APP_ENV_PREFIX>_VERSION override the version in the output filename
+#   JSON_EDITOR_VERSION override the version in the output filename
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd -P)"
 INSTALLER_DIR="$SCRIPT_DIR"
 PACKAGES_DIR="$INSTALLER_DIR/packages"
-DATA_DIR="$PACKAGES_DIR/<APP_BUNDLE_ID>/data"
+DATA_DIR="$PACKAGES_DIR/com.mjselan.jsoneditor/data"
 CONFIG_FILE="$INSTALLER_DIR/config/config.xml"
 
 IFW_VERSION="${IFW_VERSION:-4.11}"
@@ -40,7 +40,7 @@ info() {
     die "staged package data is missing; run $REPO_ROOT/Installer/Linux/linuxdeploy.sh first"
 [[ -f "$CONFIG_FILE" ]] || die "installer configuration is missing: $CONFIG_FILE"
 
-VERSION="${<APP_ENV_PREFIX>_VERSION:-}"
+VERSION="${JSON_EDITOR_VERSION:-}"
 if [[ -z "$VERSION" ]]; then
     VERSION="$(awk '/^[[:space:]]*VERSION[[:space:]]+[0-9]/ { print $2; exit }' "$REPO_ROOT/CMakeLists.txt")"
 fi
@@ -55,8 +55,8 @@ else
     info "WARNING: 'cmake' not found; skipping installer version sync."
 fi
 
-APP_BIN="$DATA_DIR/<APP_BINARY>.bin"
-APP_LAUNCHER="$DATA_DIR/<APP_BINARY>"
+APP_BIN="$DATA_DIR/jsoneditor.bin"
+APP_LAUNCHER="$DATA_DIR/jsoneditor"
 [[ -x "$APP_BIN" ]] || \
     die "staged app binary is missing; run Installer/Linux/linuxdeploy.sh first"
 [[ -x "$APP_LAUNCHER" ]] || \
@@ -65,8 +65,8 @@ APP_LAUNCHER="$DATA_DIR/<APP_BINARY>"
     die "qt.conf is missing in $DATA_DIR; rerun linuxdeploy.sh"
 [[ -f "$DATA_DIR/plugins/platforms/libqxcb.so" ]] || \
     die "plugins/platforms/libqxcb.so is missing; rerun linuxdeploy.sh"
-[[ -f "$DATA_DIR/<APP_BINARY>.png" ]] || \
-    die "<APP_BINARY>.png is missing in $DATA_DIR; rerun linuxdeploy.sh"
+[[ -f "$DATA_DIR/jsoneditor.png" ]] || \
+    die "jsoneditor.png is missing in $DATA_DIR; rerun linuxdeploy.sh"
 
 # A deployed app must not retain a build-machine path in its main binary.
 # This catches an accidentally linked non-bundled library before it is
@@ -158,7 +158,7 @@ binarycreator="$(find_binarycreator || true)"
 [[ -n "$binarycreator" ]] || \
     die "Qt Installer Framework binarycreator was not found; install Qt Installer Framework 4.x (~/Qt/Tools/QtInstallerFramework/4.11) or set IFW_BIN"
 ifw_dir="$(cd -- "$(dirname -- "$binarycreator")" && pwd -P)"
-output="$INSTALLER_DIR/<APP_NAME>-$VERSION-linux-offline.run"
+output="$INSTALLER_DIR/JsonEditor-$VERSION-linux-offline.run"
 
 args=(
     --config "$CONFIG_FILE"
@@ -179,5 +179,5 @@ info ""
 info "Install with:"
 info "  chmod +x $output"
 info "  $output"
-info "Default target dir is ~/<APP_NAME> (no sudo needed); pass"
-info "--help or use --root /opt/<APP_NAME> for a system-wide install."
+info "Default target dir is ~/JsonEditor (no sudo needed); pass"
+info "--help or use --root /opt/JsonEditor for a system-wide install."
